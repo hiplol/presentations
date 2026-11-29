@@ -75,6 +75,26 @@
         "iv": "HIzxcUqPcWnomNph",
         "original_name": "Народы, религии на территории Индии.pptx"
       }
+    },
+    {
+      "id": "0b036ef294",
+      "title": "Народы, религии на территории Индии",
+      "description": "",
+      "created": "2026-11-29",
+      "locked": false,
+      "pdf": {
+        "file": "presentations/0b036ef294/slides.pdf.enc",
+        "encrypted": true,
+        "public": true,
+        "iv": "bc/jvm5n83br7e0q"
+      },
+      "kek_check": "384101a1b926b13fa665bfe183ad9a2244b0ec826bf0233ad3806558e4469eec",
+      "source": {
+        "file": "presentations/0b036ef294/source.pptx.enc",
+        "salt": "w+iQ2TWiVJr0+FTR9TNsWg==",
+        "iv": "1MUXVw2WthyXlstY",
+        "original_name": "Народы, религии на территории Индии.pptx"
+      }
     }
   ],
   "vouchers": [
@@ -160,6 +180,27 @@
       "encrypted_key": "K0/Z7vOs4o7PbYUESdg0JdNid3Lx9ljoo3Fqvqah4kLxPCInaJoVNVoMnk20azwppZAzWvoVy4Y1S4zWFGK4G0pz6w0bskuUegt1PuzE/Acw",
       "created": "2026-11-29T05:29:48",
       "expires_at": "2026-12-06T05:29:48.211Z",
+      "note": ""
+    },
+    {
+      "id": "43a429f043",
+      "presentation_id": "0b036ef294",
+      "type": "download",
+      "salt": "5UkcCuGrqyipMI9k5QhRBA==",
+      "iv": "bpsdDN7tm8MKbc0Q",
+      "encrypted_key": "gPamMVv6ebsv54Zf8LsSyuLNjNkwskxjQ60VvWhbbAORYn/1mEzmWnikXktrNuIv",
+      "created": "2026-11-29T16:51:51",
+      "note": ""
+    },
+    {
+      "id": "34177f4bef",
+      "presentation_id": "0b036ef294",
+      "type": "view",
+      "salt": "QFnr62v/QmtDTBoos98ZsA==",
+      "iv": "cY4vlpJAm/5aXSIK",
+      "encrypted_key": "TxgGIfLIjc9fNP9lore+2koaX8wEuA9aYlxmciD5Qik+e+lEHBn25f0tyPdiJxjffUwIQCZ9pR8D54i+TS3QMu5qOOitG63zivXQvCii",
+      "created": "2026-11-29T16:51:51",
+      "expires_at": "2026-12-06T16:51:51.552Z",
       "note": ""
     }
   ]
