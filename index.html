@@ -239,10 +239,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
           • Only <b>.pdf</b> → used as both preview and source.<br>
           • Both → .pptx is source, .pdf is preview.
         </p>
-        <p style="font-size:12px; margin-top:6px; color:#ff9a9a; line-height:1.5;">
-          ⚠️ <b>No view password = PDF is public on GitHub.</b> Anyone can download it directly
-          and bypass any watermark. The "clean view voucher" only makes sense for password-protected
-          presentations. Use "no password" only for content that can be public.
+        <p style="font-size:12px; margin-top:6px; color:#8ca38a; line-height:1.5;">
+          ℹ️ <b>PDF всегда шифруется</b> — даже если пароль не задан. Прямая ссылка на
+          raw.githubusercontent.com не даст валидный PDF. Однако «публичные» презентации
+          всё равно может открыть любой посетитель сайта (с водяными знаками) — используйте
+          «no password» только для несекретного контента.
         </p>
 
         <label>Title</label>
@@ -400,6 +401,14 @@ const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const utf8 = s => new TextEncoder().encode(s);
 const fromUtf8 = b => new TextDecoder().decode(b);
+
+// Публичный ключ для предпросмотра PDF без пароля.
+// Детерминированный — выводится из id презентации, позволяет шифровать
+// «публичные» PDF так, чтобы на GitHub они не были валидным PDF.
+async function publicPreviewKey(id) {
+  const material = utf8('public-preview-v1|' + id);
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', material));
+}
 
 // ================= DATA =================
 let DB = { presentations: [], vouchers: [] };
@@ -798,7 +807,13 @@ async function renderSlides(password, requestedClean) {
   let buf = await r.arrayBuffer();
   if (meta.encrypted) {
     try {
-      buf = await Crypto.decPw(buf, password, Crypto.b64ToBuf(meta.salt), Crypto.b64ToBuf(meta.iv));
+      if (meta.public) {
+        // «Публичная» презентация: ключ детерминированный, выводится из id.
+        const pubKey = await publicPreviewKey(CURRENT.id);
+        buf = await Crypto.decRaw(buf, pubKey, Crypto.b64ToBuf(meta.iv));
+      } else {
+        buf = await Crypto.decPw(buf, password, Crypto.b64ToBuf(meta.salt), Crypto.b64ToBuf(meta.iv));
+      }
     } catch (e) {
       // Decryption failure means the session is invalid OR the user entered
       // the wrong password. Never grant capability in this case.
@@ -1624,15 +1639,16 @@ document.getElementById('upload-btn').onclick = async () => {
 
     if (previewBytes) {
       logLine('[*] Preparing PDF for viewing…');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
       if (viewPw) {
         const s = crypto.getRandomValues(new Uint8Array(16));
-        const iv = crypto.getRandomValues(new Uint8Array(12));
         entries.push({ path: `${dir}/slides.pdf.enc`, data: await Crypto.encPw(previewBytes, viewPw, s, iv) });
         pdfMeta = { file: `${dir}/slides.pdf.enc`, encrypted: true, salt: Crypto.bufToB64(s), iv: Crypto.bufToB64(iv) };
       } else {
-        // NOTE: unencrypted — the PDF is world-readable on GitHub.
-        entries.push({ path: `${dir}/slides.pdf`, data: previewBytes });
-        pdfMeta = { file: `${dir}/slides.pdf`, encrypted: false };
+        // Всегда шифруем — даже «публичные» презентации.
+        const pubKey = await publicPreviewKey(id);
+        entries.push({ path: `${dir}/slides.pdf.enc`, data: await Crypto.encRaw(previewBytes, pubKey, iv) });
+        pdfMeta = { file: `${dir}/slides.pdf.enc`, encrypted: true, public: true, iv: Crypto.bufToB64(iv) };
       }
     } else {
       logLine('[!] No .pdf — preview unavailable, source still downloadable via voucher.', 'fail');
@@ -1792,7 +1808,7 @@ document.getElementById('voucher-issue').onclick = async () => {
         ? new Date(Date.now() + days * 24 * 3600 * 1000).toISOString()
         : null;
       let viewPassword = null;
-      if (pres.locked && pres.pdf && pres.pdf.encrypted) {
+      if (pres.locked && pres.pdf && pres.pdf.encrypted && !pres.pdf.public) {
         viewPassword = prompt('This presentation is password-protected. Enter the VIEW password to embed in the voucher (so trusted user can see clean PDF):');
         if (!viewPassword) throw new Error('View password required for locked presentation');
       }
